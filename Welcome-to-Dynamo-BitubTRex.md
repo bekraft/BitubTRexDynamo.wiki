@@ -1,4 +1,4 @@
-# Welcome to TRex Dynamo
+# About TRex Dynamo Plugin
 
 TRex is a bundle of tooling libraries chaining the production, TRansformation, usage and EXport of IFC (Industry Foundation Classes) model exports. It currently wraps
 
