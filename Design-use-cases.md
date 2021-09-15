@@ -22,12 +22,48 @@ As a part of the Employeers Information Request (EIR) a commonly agreed referenc
 
 The whole workflow will load IFCs, apply the alignment and save the modified IFCs either by same name to a different folder, or the same folder but with different name.
 
-_Alignment axis_
-_Alignment transform_
+![Alignment Transform](resources/node-axis-alignment-transform.png)
+
+There are two modi:
+- Either use the existing (root) placements and adapt the change to it. This method will yield a minimal foot print to the modified model but changes existing placements (see [IfcObjectPlacement@IFC4](https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/link/ifcobjectplacement.htm))
+- Or inject a new common root placement. This option does not change existing placements but will likely produce more new data depending on the count of existing root placements. Furthermore, this option isn't really support by IFC2x3 (although it is also not really forbidden) because of a pure virtual placement without product.
+
+There are different `alignment` inputs available:
+
+![Offset alignment](resources/node-align-byoffset.png)
+
+The pure offset alignment will shift the model to another point given by absolute coordinates.
+
+![Axis alignment](resources/node-align-byaxis.png)
+
+The pure axis alignment will only rotate the current X-axis to the newly defined X-axis.
+
+![Reference alignment](resources/node-align-bypoint.png)
+
+This alignment constructor takes two source reference points and two target mapping points. All with absolute coordinates.
+
+![Axis+Offset alignment](resources/node-align-byaxisaoffset.png)
+
+The axis and offset option will use vector coordinates instead of absolute coordinates.
+
+[Example Dynamo Graph with rotation](https://github.com/bekraft/BitubTRexDynamo/blob/master/Examples/Ifc-AlignAndRotate.dyn)
+
+[Example Dynamo Graph by axis](https://github.com/bekraft/BitubTRexDynamo/blob/master/Examples/Ifc-AlignByAxis.dyn)
+
 
 ## Use case: IFC model property set removal
 
-_TBD_
+The filtering is more complex due to the provided options. 
+
+- `excludeSets` means IFC property set names to be excluded explictly.
+- `includeSets` means IFC property set names to be included explictly.
+- `caseSensitive`, if true upper and lower letters are not the same
+
+If given `excludeSets` but no `includeSets`, any set name matching the defintion will be dropped. If given the otherway around, any set name matching the definition will be kept, any other will be dropped. Include will override exclude, if conflicting set names are defined.
+
+![Pset Removal](resources/node-pset-filter-transform.png)
+
+[Example Dynamo Graph](https://github.com/bekraft/BitubTRexDynamo/blob/master/Examples/Ifc-PropertySet-Removal.dyn)
 
 ## Use case: IFC model export for visualisation purposes
 
@@ -35,6 +71,18 @@ Typically site models will be recreated by visualization since the model authori
 
 Transformation of the coordinate reference system (CRS) and the model scaling is a crucial step before export a scene. TRex will aggregate the tessellated geometry into an intermediate scene model which is somehow between IFC and pure visualization format specifications. In order to export you'll have to define a CRS transform node and a Unit scale node. Both have to be associated to the original scaling nodes of the intermediate scene model.
 
-_UnitScale_
-_CRS transform_
-_Scene export_
+The unit scale exposes different predefined units (with Meter as default). Note the `nested` in port which is `<null>` by default. Once given, a relative scaling factor is calculated.
+
+![UnitScale](resources/node-unit-scale.png)
+
+The CRS transform node provides options for different global coordinate systems with slightly different meanings for up, forward and coordinate axes. Note also the `crs` input and `offset` input. Once another preceeding CRS is given, a relative CRS transformation is computed. If not given RHS-Z-Up is assumed by default. The offset provides an optionally shifted origin of the CRS against which the exported geometry is defined relatively.
+
+![CRS transform](resources/node-crs-transform.png)
+
+Finally, the scene export takes these inputs
+
+![Scene export](resources/node-scene-export-assimp.png)
+
+It also takes a `separator` to be used as separating fragment between the canonical parts. If left empty/null, the original filename with the appropriate file extension is taken as full filename.
+
+[Example Dynamo Graph](https://github.com/bekraft/BitubTRexDynamo/blob/master/Examples/Ifc-SceneExportWithAssimp.dyn)
